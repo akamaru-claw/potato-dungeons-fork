@@ -38,33 +38,44 @@ export function pbrSet(name, res = '512', aniso = 1) {
 
 THREE.Cache.enabled = true; // gleiche Bild-URL nur einmal laden
 
-/** Eigenes Texturobjekt je Wiederholung (kein clone(): der würde vor dem Laden hochladen wollen). */
-function loadRep(url, srgb, aniso, rx, ry) {
-  const key = `${url}|${rx}|${ry}`;
-  if (cache.has(key)) return cache.get(key);
+/** Geteilte Texturen je Bild-URL; Wiederholung macht die Geometrie (scaleUV), nicht die Textur. */
+function loadShared(url, srgb, aniso) {
+  if (cache.has(url)) return cache.get(url);
   const t = loader.load(url);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = aniso;
-  t.repeat.set(rx, ry);
-  cache.set(key, t);
+  cache.set(url, t);
   return t;
 }
 
-export function pbrMaterial(name, res, aniso, repeat = 1, extra = {}, repeatY = repeat) {
+/** UV-Koordinaten einer Geometrie skalieren (statt eigener Texturkopien je Fläche). */
+export function scaleUV(geo, rx, ry = rx) {
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rx, uv.getY(i) * ry);
+  uv.needsUpdate = true;
+  return geo;
+}
+
+const matCache = new Map();
+export function pbrMaterial(name, res, aniso, _r = 1, extra = {}) {
+  const key = name + res + JSON.stringify(extra);
+  if (matCache.has(key)) return matCache.get(key);
   const dir = `${BASE}tex/${res}/`;
-  const arm = loadRep(`${dir}${name}_arm.jpg`, false, aniso, repeat, repeatY);
+  const arm = loadShared(`${dir}${name}_arm.jpg`, false, aniso);
   const cl = {
-    map: loadRep(`${dir}${name}_diff.jpg`, true, aniso, repeat, repeatY),
-    normalMap: loadRep(`${dir}${name}_nor.jpg`, false, aniso, repeat, repeatY),
+    map: loadShared(`${dir}${name}_diff.jpg`, true, aniso),
+    normalMap: loadShared(`${dir}${name}_nor.jpg`, false, aniso),
     aoMap: arm, roughnessMap: arm, metalnessMap: arm,
   };
-  return new THREE.MeshStandardMaterial({
+  const m = new THREE.MeshStandardMaterial({
     map: cl.map, normalMap: cl.normalMap, aoMap: cl.aoMap, roughnessMap: cl.roughnessMap, metalnessMap: cl.metalnessMap,
     roughness: 1, metalness: 1, aoMapIntensity: 0.9, ...extra,
   });
+  m.userData.shared = true;
+  matCache.set(key, m);
+  return m;
 }
-
 export function loadHDRI(renderer, name) {
   return new Promise((resolve) => {
     new RGBELoader().load(`${BASE}hdri/${name}.hdr`, (tex) => {

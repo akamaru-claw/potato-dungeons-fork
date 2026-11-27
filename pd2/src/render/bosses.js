@@ -48,8 +48,7 @@ function eyes(parent, y, z, x, r, color) {
 const BUILD = {
   kartoffelkoenig(g) {
     const body = add(g, lumpy(1, 3, 0.06), std({ map: skinAlbedo('#c98f4e', '#5a3a1a', 17), normalMap: skinNormal(), roughness: 0.75 }), 0, 1.15, 0, 1.0, 1.15, 0.95, 'body');
-    const cape = add(g, new THREE.CylinderGeometry(0.95, 1.25, 1.6, 24, 1, true, Math.PI * 0.55, Math.PI * 0.9), std({ color: 0x8a1a2a, roughness: 0.85, side: THREE.DoubleSide }), 0, 0.95, -0.05, 1, 1, 1, 'cape');
-    cape.rotation.y = Math.PI;
+    add(g, new THREE.CylinderGeometry(1.02, 1.3, 1.5, 24, 1, true, Math.PI * 0.62, Math.PI * 0.76), std({ color: 0x8a1a2a, roughness: 0.85, side: THREE.DoubleSide }), 0, 0.9, -0.08, 1, 1, 1, 'cape');
     const gold = std({ color: 0xffcf4a, metalness: 1, roughness: 0.22 });
     const crown = new THREE.Group(); crown.position.y = 2.3; crown.name = 'crown'; g.add(crown);
     add(crown, new THREE.CylinderGeometry(0.5, 0.55, 0.28, 24, 1, true), gold);

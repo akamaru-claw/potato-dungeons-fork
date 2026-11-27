@@ -166,7 +166,8 @@ function hudFromSolo(p) {
 function startAttract() {
   const chars = ['knolle', 'pommes', 'suess'];
   W = createWorld({ seed: (Math.random() * 1e9) | 0, biomeId: 'keller', difficulty: 0, players: chars.map((c, i) => ({ id: i + 1, name: '', charId: c })), waves: 10 });
-  for (const p of W.players) { p.permanentHp = 300; p.levelStats.dmgAll = 1; }
+  for (const p of W.players) { p.permanentHp = 300; p.levelStats.dmgAll = 1; p.name = ''; }
+  R.selfId = 0;
   lastArena = null; lastPhase = '';
   mode = 'menu';
 }

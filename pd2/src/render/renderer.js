@@ -185,7 +185,7 @@ export class Renderer3D {
     this.sun.color.set(look.sun); this.sun.intensity = look.sunI;
     this.hemi.color.set(look.sun); this.hemi.groundColor.set(look.ground); this.hemi.intensity = 0.18 + look.env * 0.2;
     for (const l of this.torchLights) l.color.set(look.torch);
-    this.lantern.color.set(biomeId === 'wueste' ? 0xffe8c0 : 0xffc890);
+    this.lantern.color.set(biomeId === 'wueste' ? 0xfff0d8 : 0xffe0bc);
     this.fx.clear();
     this.corpses.length = 0; this.tells.length = 0;
     for (const b of this.bosses.values()) { this.scene.remove(b.root); b.dispose(); }
@@ -447,7 +447,7 @@ export class Renderer3D {
       }
       if (p.id === this.selfId && this.q.lantern) {
         this.lantern.position.set(h.root.position.x, 2.4, h.root.position.z + 0.6);
-        this.lantern.intensity = this.biomeId === 'wueste' ? 4 : 9;
+        this.lantern.intensity = this.biomeId === 'wueste' ? 3 : 7;
       }
       // Orbitwaffen (kreisende Klingen)
       this.label(p, h);

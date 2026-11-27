@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { makeRng } from '../core/rng.js';
-import { BIOME_LOOK, pbrMaterial, flameTex, fogTex, noiseTex, softDot } from './textures.js';
+import { BIOME_LOOK, pbrMaterial, scaleUV, flameTex, fogTex, noiseTex, softDot } from './textures.js';
 
 const S = 1 / 40;
 
@@ -60,8 +60,8 @@ export class Arena3D {
     const shadow = this.q.shadows;
 
     // Boden: Arena + dunkles Umland
-    const floorMat = pbrMaterial(look.floor, res, an, Math.round((hw * 2) / look.floorRep));
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2, hh * 2), floorMat);
+    const floorMat = pbrMaterial(look.floor, res, an);
+    const floor = new THREE.Mesh(scaleUV(new THREE.PlaneGeometry(hw * 2, hh * 2), (hw * 2) / look.floorRep, (hh * 2) / look.floorRep), floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = shadow;
     this.group.add(floor);
@@ -72,9 +72,11 @@ export class Arena3D {
     // Wände (vorne niedrig, damit die Kamera hineinschaut)
     const wallH = 2.6, wallT = 1.1;
     const wall = (x, z, w, d, h) => {
-      const rep = Math.round(Math.max(w, d) / look.wallRep);
-      const m = pbrMaterial(look.wall, res, an, rep, {}, Math.max(1, Math.round(h / look.wallRep * 2) / 2));
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      const m = pbrMaterial(look.wall, res, an);
+      const g = new THREE.BoxGeometry(w, h, d);
+      // Box-UVs je Seite 0..1 → auf Weltmaß bringen (gröbere Näherung reicht, Seitenflächen sind schmal)
+      scaleUV(g, Math.max(w, d) / look.wallRep, h / look.wallRep);
+      const mesh = new THREE.Mesh(g, m);
       mesh.position.set(x, h / 2, z);
       mesh.castShadow = shadow; mesh.receiveShadow = shadow;
       this.group.add(mesh);
@@ -88,7 +90,7 @@ export class Arena3D {
     wall(0, hh + wallT / 2, hw * 2 + wallT * 2, wallT, 0.55);
 
     // Säulen und Kisten
-    const pillarMat = pbrMaterial(look.pillar, res, an, 2, {}, 1.5);
+    const pillarMat = pbrMaterial(look.pillar, res, an);
     const woodMat = pbrMaterial('brown_planks_09', res, an, 1);
     const metalMat = pbrMaterial('rusty_metal_02', res, an, 1);
     for (const o of A.obstacles) {
@@ -97,7 +99,7 @@ export class Arena3D {
       if (o.kind === 'pillar') {
         mesh = new THREE.Group();
         if (biomeId === 'sumpf') {
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r * 1.05, 3.4, 14), pillarMat);
+          const trunk = new THREE.Mesh(scaleUV(new THREE.CylinderGeometry(r * 0.75, r * 1.05, 3.4, 14), 2, 2), pillarMat);
           trunk.position.y = 1.7; trunk.castShadow = shadow; trunk.receiveShadow = shadow; mesh.add(trunk);
           for (let i = 0; i < 4; i++) {
             const root = new THREE.Mesh(new THREE.ConeGeometry(r * 0.35, r * 1.6, 6), pillarMat);
@@ -110,7 +112,7 @@ export class Arena3D {
         } else {
           const h = biomeId === 'fabrik' ? 3.2 : 2.9;
           const geo = biomeId === 'ofen' ? new THREE.CylinderGeometry(r * 0.9, r, h, 6) : new THREE.CylinderGeometry(r * 0.82, r * 0.88, h, 18);
-          const col = new THREE.Mesh(geo, pillarMat);
+          const col = new THREE.Mesh(scaleUV(geo, 2, 1.5), pillarMat);
           col.position.y = h / 2; col.castShadow = shadow; col.receiveShadow = shadow; mesh.add(col);
           const base = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.05, r * 1.12, 0.35, 18), pillarMat);
           base.position.y = 0.17; base.castShadow = shadow; mesh.add(base);
@@ -226,7 +228,7 @@ export class Arena3D {
     // Deko: Steine, Pilze, Knochen, Gras — instanziert
     const area = hw * hh * 4;
     const decoN = Math.round(area * 0.12 * this.q.decor);
-    const rockMat = pbrMaterial(look.pillar, '512', 1, 0.5);
+    const rockMat = pbrMaterial(look.pillar, '512', 1);
     const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), rockMat, decoN);
     const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
     let ri = 0;
