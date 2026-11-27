@@ -1,7 +1,7 @@
 // Potato Dungeons 2.0 — Einstieg. Verdrahtet Renderer, Simulation,
 // Netzwerk und Oberfläche und betreibt die Hauptschleife.
 
-import { loadSave, save, settings, progress, store, recordRun } from './core/storage.js';
+import { loadSave, save, settings, progress, store, recordRun, UNLOCK_TEXT } from './core/storage.js';
 import { initAudio, unlockAudio, sfx, startMusic, stopMusic, setMusicMood, applyAudioSettings, setAudioSuspended } from './core/audio.js';
 import { initInput, pollInput, endInputFrame, input, releaseAll } from './core/input.js';
 import { QUALITY, detectQuality, AdaptiveRes } from './render/quality.js';
@@ -198,10 +198,10 @@ function heroPicker(cur, onPick) {
     const locked = !pr.unlockedChars.includes(c.id);
     const L = HERO_LOOK[c.id];
     const w = WEAPONS[c.weapon];
-    return el('button.hero' + (cur === c.id ? '.on' : '') + (locked ? '.locked' : ''), { type: 'button', style: { '--hc': L.base }, onClick: () => { if (locked) { toast(c.unlock ? 'Freischalten: ' + c.unlock : 'Noch gesperrt'); return; } onPick(c.id); } }, [
+    return el('button.hero' + (cur === c.id ? '.on' : '') + (locked ? '.locked' : ''), { type: 'button', style: { '--hc': L.base }, onClick: () => { if (locked) { toast('Freischalten: ' + (UNLOCK_TEXT[c.id] || 'später')); return; } onPick(c.id); } }, [
       el('div.potato', { style: { '--sx': L.scale[0], '--sy': L.scale[1] } }, [el('i'), el('i')]),
       el('b', { text: c.name }),
-      el('small', { text: locked ? '🔒 ' + (c.unlock || '') : c.tagline }),
+      el('small', { text: locked ? '🔒 ' + (UNLOCK_TEXT[c.id] || '') : c.tagline }),
       !locked ? el('span.hw', { text: w ? w.name : '' }) : null,
     ]);
   }));
@@ -452,7 +452,7 @@ function progressScreen() {
     el('div.setup-head', null, [btn('←', mainMenu, 'ghost back'), el('h2', { text: 'Fortschritt' })]),
     el('div.statgrid', null, [['Läufe', pr.runs], ['Siege', pr.wins], ['Mehrspieler-Läufe', pr.mpRuns], ['Abschüsse', pr.kills], ['Beste Welle', pr.bestWave], ['Spielzeit', Math.round(pr.playtime / 60) + ' min']].map(([k, v]) => el('div.st', null, [el('span', { text: k }), el('b', { text: String(v) })]))),
     el('h3', { text: 'Kartoffeln' }),
-    el('div.unlist', null, CHARACTER_LIST.map((c) => el('div' + (pr.unlockedChars.includes(c.id) ? '.ok' : '.no'), null, [el('b', { text: `${c.icon} ${c.name}` }), el('small', { text: pr.unlockedChars.includes(c.id) ? c.traitText : '🔒 ' + (c.unlock || 'Schaffe 10 Wellen / 400 Abschüsse / 3 Läufe / einen Mehrspieler-Lauf') })]))),
+    el('div.unlist', null, CHARACTER_LIST.map((c) => el('div' + (pr.unlockedChars.includes(c.id) ? '.ok' : '.no'), null, [el('b', { text: `${c.icon} ${c.name}` }), el('small', { text: pr.unlockedChars.includes(c.id) ? c.traitText : '🔒 ' + (UNLOCK_TEXT[c.id] || '') })]))),
     el('h3', { text: 'Biome' }),
     el('div.unlist', null, BIOME_LIST.map((b) => el('div' + (pr.unlockedBiomes.includes(b.id) ? '.ok' : '.no'), null, [el('b', { text: `${b.icon} ${b.name}` }), el('small', { text: pr.bossesKilled.includes(b.id) ? 'Boss besiegt ✔' : b.subtitle })]))),
   ]);

@@ -571,7 +571,8 @@ export class Renderer3D {
       const X = f.x * S, Z = f.y * S, R = f.r * S;
       const k = Math.min(1, f.t / 0.4, (f.max - (f.max - f.t)) / 0.4);
       C.set(f.color || '#ffffff');
-      fx.discs.push(X, Z, R * 2, R * 2, t * 0.3, C, (f.hostile ? 0.45 : 0.32) * Math.min(1, k), 0.035);
+      if (f.kind === 'fire' || f.kind === 'spore' || f.kind === 'poison') fx.glows.push(X, Z, R * 2.6, R * 2.6, 0, C, (f.kind === 'fire' ? 0.55 : 0.4) * Math.min(1, k), 0.03);
+      else fx.discs.push(X, Z, R * 2, R * 2, t * 0.3, C, (f.hostile ? 0.45 : 0.32) * Math.min(1, k), 0.035);
       const rate = f.kind === 'fire' ? 2 : 1;
       if ((fno + f.id) % Math.max(1, Math.round(3 / (this.q.fxMul * rate))) === 0) {
         const a = Math.random() * 6.28, rr = Math.sqrt(Math.random()) * R;
@@ -606,6 +607,7 @@ export class Renderer3D {
 
     fx.shadows.end(); fx.shadows.begin();
     fx.discs.end(); fx.discs.begin();
+    fx.glows.end(); fx.glows.begin();
     fx.update(dt, this.camera, this.w, this.h, (pid) => this.posOf(pid));
 
     if (this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);

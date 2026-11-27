@@ -452,6 +452,7 @@ export class FX {
     this.smoke.mat.uniforms.uScale.value = 300;
     this.rings = new Decals(scene, ringTex(), 96, true, 3, 1.6);
     this.discs = new Decals(scene, discTex(), 96, true, 2, 1.0);
+    this.glows = new Decals(scene, softDot(), 220, true, 2, 1.0);
     this.splats = new Decals(scene, splatTex(), 160, false, 1, 0.75);
     this.shadows = new Decals(scene, shadowTex(), 260, false, 1, 1);
     this.arcs = new Arcs(scene, 28);

@@ -78,7 +78,7 @@ const server = http.createServer((req, res) => {
   let url;
   try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, 'kaputt'); }
   const pth = decodeURIComponent(url.pathname);
-  if (pth === '/healthz') return send(res, 200, JSON.stringify({ ok: true, build: BUILD, rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.members.size, 0) }), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  if (pth === '/healthz') return send(res, 200, JSON.stringify({ ok: true, build: BUILD, rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.members.size, 0), tickMsMax: +tickStat.max.toFixed(2), tickMsAvg: +(tickStat.sum / Math.max(1, tickStat.n)).toFixed(3) }), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   if (pth === '/' || pth === '/index.html' || /^\/r\/[A-Z0-9]{4}$/i.test(pth)) {
     return send(res, 200, indexHtml(), { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache, must-revalidate' });
   }
@@ -296,6 +296,7 @@ function handle(ws, msg) {
 const DT = 1 / TICK_HZ;
 let last = performance.now(), acc = 0;
 let tickMsMax = 0, tickCount = 0;
+const tickStat = { max: 0, sum: 0, n: 0 };
 setInterval(() => {
   const now = performance.now();
   acc += Math.min(250, now - last);
@@ -306,6 +307,7 @@ setInterval(() => {
     for (const r of rooms.values()) if (r.state === 'game' && r.W) tickRoom(r);
     const ms = performance.now() - t0;
     tickMsMax = Math.max(tickMsMax, ms); tickCount++;
+    if (rooms.size) { tickStat.max = Math.max(tickStat.max, ms); tickStat.sum += ms; tickStat.n++; }
   }
 }, 1000 / TICK_HZ / 2);
 

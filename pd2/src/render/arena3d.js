@@ -192,11 +192,11 @@ export class Arena3D {
       const r = h.r * S;
       let mat;
       if (h.kind === 'lava') {
-        mat = new THREE.ShaderMaterial({ uniforms: { uNoise: { value: noiseTex() }, uTime: { value: 0 }, uHot: { value: new THREE.Color(0xff4a10) }, uCold: { value: new THREE.Color(0x1a0a06) }, uFlow: { value: 1 } }, vertexShader: LAVA_VERT, fragmentShader: LAVA_FRAG, transparent: true, toneMapped: false });
+        mat = new THREE.ShaderMaterial({ uniforms: { uNoise: { value: noiseTex() }, uTime: { value: 0 }, uHot: { value: new THREE.Color(0xff4a10).multiplyScalar(0.8) }, uCold: { value: new THREE.Color(0x1a0a06) }, uFlow: { value: 1 } }, vertexShader: LAVA_VERT, fragmentShader: LAVA_FRAG, transparent: true, toneMapped: false });
       } else if (h.kind === 'oil') {
         mat = new THREE.MeshPhysicalMaterial({ color: 0x8a5a10, roughness: 0.05, metalness: 0.2, clearcoat: 1, transparent: true, opacity: 0.88, emissive: 0x3a2000 });
       } else {
-        mat = new THREE.ShaderMaterial({ uniforms: { uNoise: { value: noiseTex() }, uTime: { value: 0 }, uHot: { value: new THREE.Color(0x3aa82a) }, uCold: { value: new THREE.Color(0x0f2a0a) }, uFlow: { value: 0.6 } }, vertexShader: LAVA_VERT, fragmentShader: LAVA_FRAG, transparent: true, toneMapped: false });
+        mat = new THREE.ShaderMaterial({ uniforms: { uNoise: { value: noiseTex() }, uTime: { value: 0 }, uHot: { value: new THREE.Color(0x2c6a1c).multiplyScalar(0.55) }, uCold: { value: new THREE.Color(0x0c1e08) }, uFlow: { value: 0.5 } }, vertexShader: LAVA_VERT, fragmentShader: LAVA_FRAG, transparent: true, toneMapped: false });
       }
       const pool = new THREE.Mesh(new THREE.CircleGeometry(r, 40), mat);
       pool.rotation.x = -Math.PI / 2; pool.position.set(h.x * S, 0.02, h.y * S);

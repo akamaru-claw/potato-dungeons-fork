@@ -29,6 +29,12 @@ export const settings = () => data.settings;
 export const progress = () => data.progress;
 export const store = () => data;
 
+/** So werden Figuren freigeschaltet (muss zu recordRun passen). */
+export const UNLOCK_TEXT = {
+  chips: 'Erreiche in einem Lauf Welle 10', golden: 'Spiele einen Mehrspieler-Lauf', regenbogen: 'Spiele 3 Läufe',
+  frost: '400 Abschüsse insgesamt', schatten: 'Bezwinge den Krautsumpf', stahl: 'Bezwinge die Chips-Fabrik', teufel: 'Bezwinge den Vulkan-Ofen',
+};
+
 /** Fortschritt nach einem Lauf verbuchen; liefert neue Freischaltungen. */
 export function recordRun(sum, biomes) {
   const pr = data.progress;
@@ -39,7 +45,7 @@ export function recordRun(sum, biomes) {
   const unlockChar = (c) => { if (c && !pr.unlockedChars.includes(c)) { pr.unlockedChars.push(c); fresh.push({ kind: 'char', id: c }); } };
   const unlockBiome = (b) => { if (b && !pr.unlockedBiomes.includes(b)) { pr.unlockedBiomes.push(b); fresh.push({ kind: 'biome', id: b }); } };
   if (sum.wave >= 10) unlockChar('chips');
-  if (sum.kills >= 400) unlockChar('frost');
+  if (pr.kills >= 400) unlockChar('frost');
   if (pr.runs >= 3) unlockChar('regenbogen');
   if (pr.mpRuns >= 1) unlockChar('golden');
   if (sum.won) {
