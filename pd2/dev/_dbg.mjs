@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const p = await b.newPage();
+await p.setViewport({ width: +process.env.W || 900, height: +process.env.H || 600 });
+await p.goto('http://localhost:3177/?q=low', { waitUntil: 'load' });
+await p.waitForFunction(() => window.PD && window.PD.mode === 'menu', { timeout: 90000 });
+const m = async (label) => { await p.evaluate(() => { const F = window.PD.FS; F.n = 0; F.sum = 0; F.hist = []; }); await new Promise((r) => setTimeout(r, 5000)); console.log(label, await p.evaluate(() => { const F = window.PD.FS; return JSON.stringify({ n: F.n, fps: +(F.n / F.sum).toFixed(1), pr: window.PD.R.pr, sz: [window.PD.R.renderer.domElement.width, window.PD.R.renderer.domElement.height] }); })); };
+await m('menu');
+await p.evaluate(() => window.PD.startSolo());
+await new Promise((r) => setTimeout(r, 3000));
+await m('solo-idle');
+await p.keyboard.down('KeyD');
+await m('solo-move');
+await p.keyboard.up('KeyD');
+await p.evaluate(() => { window.PD.R.composer = null; window.PD.adaptive.enabled = false; window.PD.R.setPixelRatio(0.5); });
+await m('solo-pr0.5');
+await b.close();

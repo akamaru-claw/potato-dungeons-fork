@@ -11,5 +11,8 @@
   },
   "dependencies": {
     "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
   }
 }

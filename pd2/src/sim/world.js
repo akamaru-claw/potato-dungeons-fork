@@ -46,6 +46,17 @@ export function createWorld({ seed, biomeId = 'keller', difficulty = 0, players,
 
 export function isBossWave(W, n = W.wave) { return n >= W.maxWaves; }
 
+/** Mitspieler steigt im Lager ein: bekommt Startkapital passend zur Welle. */
+export function joinWorld(W, pd) {
+  const p = makePlayer(W, { ...pd, slot: W.players.length });
+  gainKnollen(p, 18 * W.wave);
+  p.enchPoints += Math.floor(W.wave / 3);
+  p.x = 0; p.y = 0;
+  W.players.push(p);
+  rollShop(W, p);
+  return p;
+}
+
 export function startWave(W, n) {
   W.wave = n;
   W.isBoss = isBossWave(W, n);

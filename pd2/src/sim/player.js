@@ -24,7 +24,7 @@ export function makePlayer(W, { id, name, charId, artifact, slot = 0 }) {
   const p = {
     id, name: String(name || 'Knolle').slice(0, 16), charId: ch, char: CHARACTERS[ch], slot,
     x: 0, y: 0, vx: 0, vy: 0, kx: 0, ky: 0, r: PLAYER_R,
-    facing: -Math.PI / 2, aim: -Math.PI / 2, moving: false,
+    facing: Math.PI / 2, aim: Math.PI / 2, moving: false,
     hp: 70, maxHp: 70, invuln: 1, rolling: 0, rollCd: 0, rollDx: 1, rollDy: 0,
     hitFlash: 0, regenAcc: 0, strikeCounter: 0, ambush: false,
     revivesLeft: 0, lastKnolleUsed: 0, buffs: Object.create(null),
