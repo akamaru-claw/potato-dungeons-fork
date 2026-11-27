@@ -1,0 +1,15 @@
+{
+  "name": "potato-dungeons-2",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Potato Dungeons 2.0 – 3D-Wellen-Roguelike mit Mehrspieler (1–6)",
+  "scripts": {
+    "start": "node server/server.js",
+    "soak": "node dev/soak.mjs",
+    "bots": "node dev/mp-bots.mjs"
+  },
+  "dependencies": {
+    "ws": "8.18.0"
+  }
+}
